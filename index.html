@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Casa Modelo — Recorrido Guiado 3D</title>
+    <link rel="stylesheet" href="style.css" />
+
+    <!-- Three.js desde CDN (r128 estable) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+
+<body>
+
+    <!-- ═══════════════════════════════════════════════
+       PANTALLA DE BIENVENIDA (splash)
+  ════════════════════════════════════════════════ -->
+    <div id="splash">
+        <div class="splash-content">
+            <p class="splash-eyebrow">Recorrido Virtual Exclusivo</p>
+            <h1 class="splash-title">Casa<br><em>Modelo</em></h1>
+            <p class="splash-subtitle">
+                Explora cada rincón de este inmueble diseñado para maximizar
+                el confort y la luminosidad natural.
+            </p>
+            <button id="btn-start">Iniciar Recorrido Guiado</button>
+            <p class="splash-hint">Audio activado · Recorrido automático · ~45 seg</p>
+        </div>
+        <div class="splash-deco"></div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════
+       CANVAS 3D (Three.js lo inyecta aquí)
+  ════════════════════════════════════════════════ -->
+    <canvas id="canvas3d"></canvas>
+
+    <!-- ═══════════════════════════════════════════════
+       HUD / OVERLAY durante el recorrido
+  ════════════════════════════════════════════════ -->
+    <div id="hud" class="hidden">
+
+        <!-- Barra superior: nombre de zona actual -->
+        <div id="zone-bar">
+            <span id="zone-icon">🏠</span>
+            <span id="zone-name">Entrada</span>
+        </div>
+
+        <!-- Panel de narración (aparece al llegar a zona) -->
+        <div id="narration-panel" class="hidden">
+            <div class="narration-inner">
+                <div class="narration-wave">
+                    <span></span><span></span><span></span><span></span><span></span>
+                </div>
+                <p id="narration-text"></p>
+            </div>
+        </div>
+
+        <!-- Indicador de progreso del recorrido -->
+        <div id="progress-bar">
+            <div id="progress-fill"></div>
+        </div>
+
+        <!-- Waypoints (bullets de navegación) -->
+        <div id="waypoint-dots"></div>
+
+        <!-- Botón reiniciar (aparece al terminar) -->
+        <button id="btn-restart" class="hidden">↺ Reiniciar recorrido</button>
+
+    </div>
+
+    <!-- Mini-mapa (opcional, esquina inferior derecha) -->
+    <canvas id="minimap" width="160" height="160" class="hidden"></canvas>
+
+    <script src="main.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,447 @@
+/* ═══════════════════════════════════════════════════════════
+   CASA MODELO — Recorrido Guiado 3D
+   Estética: Luxury Real Estate · Dark editorial · Gold accents
+════════════════════════════════════════════════════════════ */
+
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap');
+
+/* ── Variables ───────────────────────────────────────────── */
+:root {
+    --bg: #0a0a0c;
+    --surface: #111115;
+    --border: rgba(255, 255, 255, 0.07);
+    --gold: #c9a84c;
+    --gold-dim: rgba(201, 168, 76, 0.18);
+    --gold-glow: rgba(201, 168, 76, 0.35);
+    --text: #f0ece4;
+    --text-dim: rgba(240, 236, 228, 0.5);
+    --accent: #e8dcc8;
+    --radius: 12px;
+    --transition: 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ── Reset ───────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+}
+
+/* ── Canvas 3D ───────────────────────────────────────────── */
+#canvas3d {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+}
+
+#canvas3d.visible {
+    opacity: 1;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SPLASH SCREEN
+════════════════════════════════════════════════════════════ */
+#splash {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+}
+
+#splash.fade-out {
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(1.04);
+}
+
+/* Decoración geométrica de fondo */
+.splash-deco {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse 60% 50% at 70% 50%, rgba(201, 168, 76, 0.07) 0%, transparent 70%),
+        repeating-linear-gradient(45deg,
+            transparent,
+            transparent 80px,
+            rgba(255, 255, 255, 0.015) 80px,
+            rgba(255, 255, 255, 0.015) 81px);
+    pointer-events: none;
+}
+
+.splash-content {
+    position: relative;
+    z-index: 1;
+    max-width: 560px;
+    padding: 0 2rem;
+    text-align: center;
+    animation: fadeUp 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(28px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.splash-eyebrow {
+    font-size: 0.7rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.4rem;
+}
+
+.splash-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3.5rem, 10vw, 6rem);
+    font-weight: 400;
+    line-height: 1.0;
+    color: var(--text);
+    margin-bottom: 1.6rem;
+}
+
+.splash-title em {
+    font-style: italic;
+    color: var(--gold);
+}
+
+.splash-subtitle {
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: var(--text-dim);
+    max-width: 380px;
+    margin: 0 auto 2.8rem;
+}
+
+/* Botón principal */
+#btn-start {
+    display: inline-block;
+    padding: 1rem 2.8rem;
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+    transition: color 0.35s, background 0.35s, box-shadow 0.35s;
+}
+
+#btn-start::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--gold);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 0;
+}
+
+#btn-start:hover::before {
+    transform: scaleX(1);
+}
+
+#btn-start:hover {
+    color: var(--bg);
+    box-shadow: 0 0 28px var(--gold-glow);
+}
+
+#btn-start span,
+#btn-start {
+    position: relative;
+    z-index: 1;
+}
+
+.splash-hint {
+    margin-top: 1.2rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    color: rgba(240, 236, 228, 0.25);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   HUD — OVERLAY DURANTE EL RECORRIDO
+════════════════════════════════════════════════════════════ */
+#hud {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    pointer-events: none;
+    /* Los hijos que lo necesiten lo reactivarán */
+}
+
+#hud.hidden {
+    display: none;
+}
+
+/* ── Barra de zona (top-center) ─────────────────────────── */
+#zone-bar {
+    position: absolute;
+    top: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: rgba(10, 10, 12, 0.75);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    padding: 0.55rem 1.4rem;
+    border-radius: 100px;
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold);
+    transition: all var(--transition);
+}
+
+#zone-icon {
+    font-size: 1rem;
+}
+
+/* ── Panel de narración (bottom-center) ─────────────────── */
+#narration-panel {
+    position: absolute;
+    bottom: 6rem;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(560px, 90vw);
+    background: rgba(10, 10, 12, 0.85);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--gold);
+    border-radius: var(--radius);
+    padding: 1.4rem 1.8rem;
+    transition: opacity var(--transition), transform var(--transition);
+}
+
+#narration-panel.hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-50%) translateY(16px);
+}
+
+#narration-panel.visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+.narration-inner {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+}
+
+/* Onda animada de "hablando" */
+.narration-wave {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 24px;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.narration-wave span {
+    display: block;
+    width: 3px;
+    background: var(--gold);
+    border-radius: 3px;
+    animation: wave 1.2s ease-in-out infinite;
+}
+
+.narration-wave span:nth-child(1) {
+    height: 8px;
+    animation-delay: 0s;
+}
+
+.narration-wave span:nth-child(2) {
+    height: 16px;
+    animation-delay: 0.15s;
+}
+
+.narration-wave span:nth-child(3) {
+    height: 22px;
+    animation-delay: 0.3s;
+}
+
+.narration-wave span:nth-child(4) {
+    height: 14px;
+    animation-delay: 0.45s;
+}
+
+.narration-wave span:nth-child(5) {
+    height: 6px;
+    animation-delay: 0.6s;
+}
+
+@keyframes wave {
+
+    0%,
+    100% {
+        transform: scaleY(0.4);
+        opacity: 0.5;
+    }
+
+    50% {
+        transform: scaleY(1);
+        opacity: 1;
+    }
+}
+
+#narration-text {
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: var(--accent);
+    font-style: italic;
+}
+
+/* ── Barra de progreso (bottom-full) ────────────────────── */
+#progress-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+#progress-fill {
+    height: 100%;
+    background: var(--gold);
+    width: 0%;
+    transition: width 0.6s ease;
+    box-shadow: 0 0 8px var(--gold-glow);
+}
+
+/* ── Waypoint dots (bottom-center-ish) ──────────────────── */
+#waypoint-dots {
+    position: absolute;
+    bottom: 2.4rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.wp-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    transition: all 0.4s ease;
+}
+
+.wp-dot.active {
+    background: var(--gold);
+    border-color: var(--gold);
+    box-shadow: 0 0 8px var(--gold-glow);
+    transform: scale(1.5);
+}
+
+.wp-dot.visited {
+    background: rgba(201, 168, 76, 0.4);
+    border-color: rgba(201, 168, 76, 0.4);
+}
+
+/* ── Botón reiniciar ─────────────────────────────────────── */
+#btn-restart {
+    position: absolute;
+    bottom: 2rem;
+    right: 2rem;
+    pointer-events: all;
+    padding: 0.7rem 1.6rem;
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.3s;
+    animation: fadeUp 0.6s ease both;
+}
+
+#btn-restart:hover {
+    background: var(--gold-dim);
+    box-shadow: 0 0 16px var(--gold-glow);
+}
+
+#btn-restart.hidden {
+    display: none;
+}
+
+/* ── Mini-mapa ──────────────────────────────────────────── */
+#minimap {
+    position: fixed;
+    bottom: 1.5rem;
+    left: 1.5rem;
+    z-index: 60;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: rgba(10, 10, 12, 0.8);
+    backdrop-filter: blur(8px);
+}
+
+#minimap.hidden {
+    display: none;
+}
+
+#minimap.visible {
+    display: block;
+}
+
+/* ── Utilidades ─────────────────────────────────────────── */
+.hidden {
+    display: none !important;
+}
+
+/* Crosshair sutil al centro */
+#hud::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 6px;
+    height: 6px;
+    margin: -3px 0 0 -3px;
+    border-radius: 50%;
+    background: rgba(201, 168, 76, 0.6);
+    box-shadow: 0 0 10px var(--gold-glow);
+}
